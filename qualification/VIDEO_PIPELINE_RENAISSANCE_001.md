@@ -87,9 +87,49 @@ No new production video throughput is claimed.
   This tests the media auditor, not the character graphics conversion pipeline.
 - Node and Python host tests and syntax checks are wired into the existing
   validation workflow. Physical WebGPU/CUDA, Firefox/Chromium application,
-  Windows extraction, full historical 719-frame campaign, new representative
-  glyph video exports, VFR, GPU resource retention optimization and measured
+  Windows extraction, full historical 719-frame campaign, representative
+  full-vocabulary GPU exports, VFR, GPU resource retention optimization and measured
   complete-pipeline 30/60 FPS all remain unqualified.
 - The working execution environment could not clone GitHub directly; repository
   edits were made via the GitHub connector. No CUDA toolchain or NVIDIA GPU was
   available. This is a partial implementation and not a completed renaissance.
+
+## Executed CPU-reference character-video specimen
+
+The synthetic, 60-frame, 30 FPS, 128x128-pixel source includes a deliberate
+cut at zero-based frame 30 and 48 kHz audio. The unmodified reference fitter
+ran at 16x8 cells, 4x8 samples, using 14 ordered glyphs derived from the
+archived 8x16 atlas. This is a restricted vocabulary experiment, not the full
+photographic qualification. All three arms share one independent fit per
+source frame; each reconstructs and encodes a separate actual video.
+
+| Metric | Independent | Conservative | Stability-oriented |
+| --- | ---: | ---: | ---: |
+| Decoded frames | 60 | 60 | 60 |
+| Tuple changes | 1742 | 1586 | 1470 |
+| Mean sample RGB MSE | 790.716 | 790.081 | 789.936 |
+| Maximum added cell MSE | 0 | 3.688 | 24.637 |
+| Scene cut index | 30 | 30 | 30 |
+
+All output decoded PTS match normalized source PTS exactly. The audio endpoint
+difference was approximately 21.33 ms, inside the 150 ms tolerance. No claim of
+sample-exact audio, perceptual superiority, full-vocabulary parity or absence
+of ghosting is made. Shared CPU fit median/p95/p99/max were
+3.693/35.895/52.133/52.133 ms. Total experiment wall was 3963.716 ms including
+source generation, decoding, one shared fit per input frame, three temporal
+arms, bitmap reconstruction, encoding and decoded audits. The three media
+audits took approximately 2809.71 ms combined. This is not a single-arm
+throughput benchmark or a GPU result.
+
+Reproduce from the successor checkout (Node, Python and FFmpeg/ffprobe required):
+```text
+node scripts/video_reference_lab.mjs video-reference-reproduction
+```
+The output directory must not already exist. Normal execution verifies the
+subset against the archived atlas and palette. Local execution used
+`--fixture-only` because the complete archived source was unavailable in the
+local environment; the exact fixture derived through the repository connector
+and the original CPU reference, temporal selector and auditor hashes were
+verified. The first subset transcription failed its length check before
+conversion and was corrected to match the repository blob exactly.
+See video-reference-local-receipt.json for compact execution evidence.
