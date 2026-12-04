@@ -27,6 +27,7 @@ def validate_render(rendered,r,plan,v,folder,plan_path):
     assert rendered['frames']==plan['frameCount'] and rendered['fps']==30
     assert (rendered['width'],rendered['height'])==(v['geometry']['columns']*8,v['geometry']['rows']*16)
     assert rendered['audio']==plan['hasAudio'] and abs(rendered['videoDuration']-plan['frameCount']/30)<1/30+.0001
+    assert rendered['decodedMediaAudit']['passed'] and rendered['decodedMediaAudit']['outputVideo']['decodedFrames']==plan['frameCount']
     assert sha(folder/rendered['video'])==rendered['videoSha256']
 
 def main():
@@ -38,31 +39,47 @@ def main():
     assert actual==expected and len({v['key'] for v in plan['variants']})==24
     for v in plan['variants']:
         g=v['geometry'];assert v['key']==f"{g['columns']}x{g['rows']}-samples{g['sampleWidth']}x{g['sampleHeight']}-fp32"
+    # Historical plans must be replayed at their recorded source revision.
+    for name,digest in plan['sourceFiles'].items():
+        assert sha(Path(name))==digest,f'Export source changed: {name}'
+    assert 'scripts/video_media_audit.py' in plan['sourceFiles'],'Regenerate the successor export plan'
+    assert sha(plan['source'])==plan['sourceVideoSha256']
     begun=time.monotonic();result={'schema':'pnggpu-finished-video-export-v1','sourceCommit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
         'planSha256':sha(plan_path),'frameCount':plan['frameCount'],'fps':30,'arithmetic':'float32-direct','completed':False,'variants':[]}
     try:
         for v in plan['variants']:
             assert time.monotonic()-begun<3600,'Offline batch exceeded one-hour cap'
-            key=v['key'];folder=out/key;folder.mkdir(exist_ok=True);receipt=folder/'report.json'
-            if receipt.exists():
+            variant_started=time.monotonic();key=v['key'];folder=out/key;folder.mkdir(exist_ok=True);receipt=folder/'report.json'
+            conversion_reused=receipt.exists();conversion_started=time.monotonic()
+            if conversion_reused:
                 old=load(receipt);assert old['completed'] and not old.get('error') and old['planSha256']==sha(plan_path),'Incomplete/changed prior export; stop for inspection'
                 assert sha(folder/'tuples.bin')==old['tuplesSha256']
             else:
                 with (folder/'conversion.txt').open('wb') as log:
                     run_child(['node','scripts/export_cuda_sequence.mjs',worker,plan_path,key,str(folder)],log,900)
-            rendered=folder/'render.json'
-            if rendered.exists():
+            conversion_wall_ms=None if conversion_reused else (time.monotonic()-conversion_started)*1000
+            rendered=folder/'render.json';render_reused=rendered.exists();render_started=time.monotonic()
+            if render_reused:
                 validate_render(load(rendered),load(receipt),plan,v,folder,plan_path)
             else:
                 with (folder/'render-console.txt').open('wb') as log:
                     run_child([sys.executable,'scripts/render_cuda_export.py',plan_path,key,str(folder)],log,900)
+            render_wall_ms=None if render_reused else (time.monotonic()-render_started)*1000
             r=load(receipt);video=load(rendered);assert len(r['frames'])==plan['frameCount']
+            assert [f['index'] for f in r['frames']]==list(range(plan['frameCount']))
             assert r['key']==key and r['geometry']==v['geometry'];validate_render(video,r,plan,v,folder,plan_path)
             result['variants'].append({'key':key,'geometry':v['geometry'],'layout':v['layout'],'render':video,
-                'reportSha256':sha(receipt),'ansiFrames':len(r['frames']),'maxDeclaredGpuBytes':max(f['allocatedBytes'] for f in r['frames'])})
+                'reportSha256':sha(receipt),'ansiFrames':len(r['frames']),'maxDeclaredGpuBytes':max(f['allocatedBytes'] for f in r['frames']),
+                'pipelineTiming':{'conversionReused':conversion_reused,'renderReused':render_reused,
+                    'conversionWallMs':conversion_wall_ms,'renderWallMs':render_wall_ms,'variantWallMs':(time.monotonic()-variant_started)*1000,
+                    'completeFps':None if conversion_reused or render_reused else plan['frameCount']/(time.monotonic()-variant_started)}})
             (out/'manifest.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
             print(json.dumps({'finishedVariants':len(result['variants']),'totalVariants':24,'key':key,'elapsedSeconds':round(time.monotonic()-begun,1)}),flush=True)
-        result.update(completed=True,totalAnsiFrames=plan['frameCount']*24)
+        pipeline_elapsed=time.monotonic()-begun
+        fresh=all(not v['pipelineTiming']['conversionReused'] and not v['pipelineTiming']['renderReused'] for v in result['variants'])
+        result.update(completed=True,totalAnsiFrames=plan['frameCount']*24,pipelineWallSeconds=pipeline_elapsed,
+            freshPipelineFps=(plan['frameCount']*24/pipeline_elapsed if fresh else None),
+            timingScope='Includes conversion, reconstruction, encode and audit for fresh variants; excludes subsequent ZIP packaging. Reused phases have null rates.')
         (out/'manifest.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
         (out/'settings.json').write_text(json.dumps(plan,indent=2)+'\n',encoding='utf-8')
         lines=['Agentic parkour — complete FP32 ANSI/video export','',f"{plan['frameCount']} frames per clip at 30 FPS; {plan['frameCount']/30:.3f} seconds. Original audio retained: {plan['hasAudio']}.",
@@ -101,7 +118,7 @@ def main():
             assert len(z.namelist())==len(files) and z.testzip() is None
             assert sum(n.endswith('.mp4') for n in z.namelist())==24
             assert sum(n.endswith('.ans') for n in z.namelist())==plan['frameCount']*24
-        delivery={'zip':str(archive),'bytes':archive.stat().st_size,'sha256':sha(archive),'videos':24,'ansiFrames':plan['frameCount']*24,'entries':len(files),'crcVerified':True}
+        delivery={'batchWallSecondsIncludingPackaging':time.monotonic()-begun,'zip':str(archive),'bytes':archive.stat().st_size,'sha256':sha(archive),'videos':24,'ansiFrames':plan['frameCount']*24,'entries':len(files),'crcVerified':True}
         (out.parent/(out.name+'-delivery.json')).write_text(json.dumps(delivery,indent=2)+'\n',encoding='utf-8');print(json.dumps(delivery),flush=True)
     except Exception as e:
         result['error']=repr(e);result['completed']=False;(out/'manifest.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8');raise
