@@ -1,0 +1,71 @@
+{
+  "schema": "PNGGPU-video-reference-local-receipt-1",
+  "disposition": "experimental CPU-only subset; not GPU or owner qualification",
+  "baseline": "dcf6a52416e0cfa93c800567dacb4b212abc78a9",
+  "environment": {
+    "os": "Linux",
+    "node": "22.16.0",
+    "ffmpeg": "7.1.5"
+  },
+  "localMode": "--fixture-only",
+  "archiveReverified": false,
+  "subsetBlob": "7916b327a869e48778e3d9c79d3b39017d04a53a",
+  "sourceFrames": 60,
+  "fps": 30,
+  "columns": 16,
+  "rows": 8,
+  "sampleWidth": 4,
+  "sampleHeight": 8,
+  "glyphs": 14,
+  "sceneCutIndex": 30,
+  "sourceSha256": "25eac6abdc1e76a9e615bf68beb94ed4ced05382545adad665647fed9621c4c1",
+  "timingMs": {
+    "sourceBuild": 182.86,
+    "decodeAndResample": 71.55,
+    "sharedCpuFit": {
+      "median": 3.693,
+      "p95": 35.895,
+      "p99": 52.133,
+      "max": 52.133,
+      "mean": 7.209
+    },
+    "combinedAudits": 2809.71,
+    "campaignWall": 3963.71646
+  },
+  "arms": [
+    {
+      "mode": "independent",
+      "decodedFrames": 60,
+      "tupleChanges": 1742,
+      "meanSampleMSE": 790.716,
+      "maxAddedCellMSE": 0,
+      "videoSha256": "57ec5041e6b4f5bcf7f580543539d0b118bfb59f1675df2063c91b435e40dacb",
+      "tupleSha256": "d091e581da94577899ee81f0a8b07b5880de008315abf30046d6ef8ac116df14"
+    },
+    {
+      "mode": "conservative",
+      "decodedFrames": 60,
+      "tupleChanges": 1586,
+      "meanSampleMSE": 790.081,
+      "maxAddedCellMSE": 3.688,
+      "videoSha256": "00804aade248935a6a790ae3a5a2036ec6c93c4f5c2dc5ecff06639e5fbcfab7",
+      "tupleSha256": "96570dab2cf1332a51a7b2fb33eb36f430f4d8dadde62863835b15428a06d42a"
+    },
+    {
+      "mode": "stable",
+      "decodedFrames": 60,
+      "tupleChanges": 1470,
+      "meanSampleMSE": 789.936,
+      "maxAddedCellMSE": 24.637,
+      "videoSha256": "6ee255481ff47eedf3114ad30bb7fa351d00aae575ee225fe9e1dee566307598",
+      "tupleSha256": "925471d4d994a9dd13e484c9e515231a3f1cf9da57fbba62116becbf03a33f98"
+    }
+  ],
+  "audit": {
+    "normalizedTimelineDifferenceSeconds": 0,
+    "sourceAudioEndpointSeconds": 2.005333,
+    "outputAudioEndpointSeconds": 1.984,
+    "negativeTruncationRejected": true
+  },
+  "fullLocalReceiptSha256": "952079ae461a132a63986c66603bd6f1bb2ddf97253c3b96b2b9c2e90479d925"
+}
