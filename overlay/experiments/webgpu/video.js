@@ -125,14 +125,14 @@ function makeRenderer(canvas,c,masks,palette){
   };
 }
 function report(s){
-  const counts=s.ledger.snapshot(),keys=['sampleMs','fitMs','temporalMs','bitmapMs','callbackToPaintMs'];
+  const counts=s.ledger.snapshot(),keys=['sampleMs','fitMs','temporalMs','bitmapMs','ansiMs','callbackToCanvasMs','callbackToCompleteMs'];
   const timing=Object.fromEntries(keys.map(k=>[k,s.records.length?summarizeMs(s.records.map(r=>r[k])):null]));
   const elapsed=s.playbackStart===null?0:(performance.now()-s.playbackStart)/1000;
-  return {schema:'pnggpu-bounded-video-preview-v1',completedSession:s.reason!==null&&!s.error&&!counts.inFlight,stopReason:s.reason,
+  return {schema:'pnggpu-bounded-video-preview-v1',closedCleanly:s.reason!==null&&!s.error&&!counts.inFlight,stopReason:s.reason,
     error:s.error,source:s.source,settings:s.settings,atlas:s.atlas,device:s.device,memory:s.memory,
     counts,elapsedSeconds:elapsed,completedPreviewFps:elapsed>0?counts.completed/elapsed:null,
     timing,records:s.records,limits:{acceptedFrames:MAX_FRAMES,playbackMs:MAX_PLAYBACK_MS,fitMs:MAX_FIT_MS,depth:1},
-    scope:'Browser presentation callbacks, not the decoded source ledger. Demux/decode, compositor and A/V timing are not independently isolated. FPS includes playback pacing and dropped callbacks; not maximum offline throughput.'};
+    scope:'Browser presentation callbacks, not the decoded source ledger. Demux/decode, compositor and A/V timing are not independently isolated. FPS includes playback pacing and dropped callbacks; not maximum offline throughput. Canvas submission is not display scanout.'};
 }
 function paintReport(s){
   const r=report(s),t=r.timing;
@@ -186,17 +186,19 @@ async function start(){
       let outcome='failed',watchdog=null;
       try{
         const fitStart=performance.now();
-        watchdog=setTimeout(()=>{s.error='WebGPU fit exceeded 10 s; device destroyed; waiting for settlement.';requestStop(s,'fit-watchdog');gpu.close();},MAX_FIT_MS);
+        watchdog=setTimeout(()=>{s.error='WebGPU fit exceeded 10 s; device destruction requested; waiting for settlement.';requestStop(s,'fit-watchdog');try{gpu.close();}catch(error){s.error+=' '+String(error);}},MAX_FIT_MS);
         const raw=await gpu.fit({...geometry,pixels,masks:masks.low,palette});
         clearTimeout(watchdog);
         const fitMs=performance.now()-fitStart;
         if(s.reason){outcome='discarded';return;}
         const temporalStart=performance.now(),selected=temporal.apply(pixels,raw,meta.mediaTime);
         const temporalMs=performance.now()-temporalStart,bitmapStart=performance.now();
-        drawRaw(raw);drawStable(selected);const bitmapMs=performance.now()-bitmapStart;
-        // Readable CP437 bytes, not UTF-8. Encode on demand for the latest result only.
-        lastRaw=PNG2ANSI.ansiBytes(masks,raw,config);lastStable=PNG2ANSI.ansiBytes(masks,selected,config);
-        s.records.push({presentedFrames:meta.presentedFrames,mediaTime:meta.mediaTime,sampleMs,fitMs,temporalMs,bitmapMs,callbackToPaintMs:performance.now()-callbackAt,temporal:selected.metrics,gpuTiming:raw.stats?.timing??null});
+        drawRaw(raw);drawStable(selected);const canvasAt=performance.now(),bitmapMs=canvasAt-bitmapStart;
+        // Raw CP437 bytes, not UTF-8. Retain only the latest completed pair.
+        const ansiStart=performance.now(),rawAnsi=PNG2ANSI.ansiBytes(masks,raw,config),stableAnsi=PNG2ANSI.ansiBytes(masks,selected,config);
+        lastRaw=rawAnsi;lastStable=stableAnsi;
+        const completeAt=performance.now();
+        s.records.push({presentedFrames:meta.presentedFrames,mediaTime:meta.mediaTime,sampleMs,fitMs,temporalMs,bitmapMs,ansiMs:completeAt-ansiStart,callbackToCanvasMs:canvasAt-callbackAt,callbackToCompleteMs:completeAt-callbackAt,temporal:selected.metrics,gpuTiming:raw.stats?.timing??null});
         outcome='completed';
       }catch(error){s.error=String(error);requestStop(s,'fit-error');}
       finally{
@@ -208,16 +210,17 @@ async function start(){
     function callback(now,meta){
       s.callback=null;
       if(s.reason)return;
+      let admitted=false;
       try{
         s.callback=video.requestVideoFrameCallback(callback);
         if(!s.ledger.observe(meta.presentedFrames))return;
-        s.busy=true;
+        admitted=true;s.busy=true;
         const sampled=performance.now();ctx.drawImage(video,...crop,0,0,canvas.width,canvas.height);
         const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
         void process(pixels,{presentedFrames:meta.presentedFrames,mediaTime:meta.mediaTime},now,performance.now()-sampled);
       }catch(error){
         s.error=String(error);
-        if(s.busy){s.busy=false;s.ledger.finish('failed');}
+        if(admitted){s.busy=false;s.ledger.finish('failed');}
         requestStop(s,'callback-error');
       }
     }
