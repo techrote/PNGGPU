@@ -8,6 +8,10 @@ The original [PNG2ANSI](https://github.com/techrote/PNG2ANSI) and [pyANSI](https
 
 Clone this repository, or download its repository ZIP, and double-click **`start.bat`**. On first launch, `setup.bat` downloads the pinned original PNG2ANSI source from GitHub, applies the complete GPU-007 overlay, validates the five hardmode PNGs, and starts a localhost server. No earlier GPU releases are needed; the one-time upstream download needs internet access. `test.bat` runs the host-side test suite after installation. The workbench URL is `http://127.0.0.1:8000/experiments/webgpu/photographic.html`.
 
+## Experimental video laboratory
+
+After setup, visit [the local video workbench](http://127.0.0.1:8000/experiments/webgpu/video.html). The bounded WebGPU preview offers source playback, independent and opt-in stabilized character outputs, vocabulary/grid/sampling controls and JSON timing/identity receipts. See [scope, owner benchmark matrix and qualification limits](qualification/VIDEO_PIPELINE_RENAISSANCE_001.md). This is a Draft/HOLD experiment, not a qualified realtime export or CUDA stability claim.
+
 ## GPU-007 features
 
 - Photographic glyph matching in WGSL with CPU reference parity comparison and ANSI-byte output.
