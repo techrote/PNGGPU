@@ -22,7 +22,15 @@ jobs:
         shell: pwsh
         run: npm test --prefix PNG2ANSI
       - name: Validate optional CUDA bridge without a GPU
-        run: node --test tests/cuda_bridge.test.mjs tests/cuda_direct.test.mjs tests/cuda_raster_packet.test.mjs tests/cuda_fixture_plan.test.mjs tests/cuda_image_fixture.test.mjs tests/cuda_queue.test.mjs tests/cuda_timing_breakdown.test.mjs tests/cuda_export_plan.test.mjs tests/ansi_compare.test.mjs tests/cuda_quality_plan.test.mjs tests/ansi_wipe.test.mjs tests/cuda_sampling_plan.test.mjs
+        run: node --test tests/cuda_bridge.test.mjs tests/cuda_direct.test.mjs tests/cuda_raster_packet.test.mjs tests/cuda_fixture_plan.test.mjs tests/cuda_image_fixture.test.mjs tests/cuda_queue.test.mjs tests/cuda_timing_breakdown.test.mjs tests/cuda_export_plan.test.mjs tests/ansi_compare.test.mjs tests/cuda_quality_plan.test.mjs tests/ansi_wipe.test.mjs tests/cuda_sampling_plan.test.mjs tests/video_preview.test.mjs
+      - name: Check video workbench and instrumented export syntax
+        run: |
+          node --check overlay/experiments/webgpu/video.js
+          node --check scripts/export_cuda_sequence.mjs
+          node --check scripts/prepare_cuda_export.mjs
+          python -m py_compile scripts/video_media_audit.py scripts/render_cuda_export.py scripts/run_cuda_export.py
+      - name: Validate independent decoded media audit host fixtures
+        run: python -m unittest discover -s tests -p test_video_media_audit.py
       - name: Verify source package manifest
         run: python scripts/package_manifest.py --check
       - name: Verify native regression fixtures against independent CPU
