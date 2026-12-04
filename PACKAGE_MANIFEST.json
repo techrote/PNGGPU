@@ -1498,8 +1498,8 @@
       "bytes": 10255
     },
     "qualification/VIDEO_PIPELINE_RENAISSANCE_001.md": {
-      "sha256": "e00fa4407f64122c78da86b5db92a4a3a73413b5e65375f3c70db3e461650cdd",
-      "bytes": 6011
+      "sha256": "956775e5376ceee58158cb5c109ed8a494a4e2e034ac6ddedce14e1e0c9ba525",
+      "bytes": 8195
     },
     "qualification/WDDM_RESILIENCE.md": {
       "sha256": "09217680a776bd6e930d44849d9760ba39177636a752ffbca163fefdd1a959be",
@@ -2345,6 +2345,14 @@
       "sha256": "9f2c0fb6fead155a16f1df3869bc9f80b9e79d690166ebcaba36d8b8936e91c9",
       "bytes": 467276
     },
+    "qualification/video-reference-local-receipt.json": {
+      "sha256": "65e148a07b524a4d4b35fba1602fe24161306acfb269c5b625283495bc9b00b3",
+      "bytes": 2222
+    },
+    "qualification/video-reference-subset.json": {
+      "sha256": "2b2caed525544525b2c30bbacecf19f5bbb4f2b7d51336f079a23d1b3c8f6cd8",
+      "bytes": 3824
+    },
     "qualification/wddm-driver-events.json": {
       "sha256": "f51b587f7c54f875bc0987f299f4a119660ae74c4f1b6353ba41309eafa67c2d",
       "bytes": 525
@@ -2588,6 +2596,10 @@
     "scripts/video_media_audit.py": {
       "sha256": "74bc337368bf9041bd59a294d4e055193a615ba43f7b8840195b5d5a39dfbce1",
       "bytes": 4736
+    },
+    "scripts/video_reference_lab.mjs": {
+      "sha256": "adb73d324c1b39b204ae3692dc0ea11a04f06b8bec64a1108f06d6db121de82f",
+      "bytes": 8528
     },
     "setup.bat": {
       "sha256": "762a81e8b0ab4d4ee93429df2f7f5018a1a36c2ddd9642575756f698b284f482",
