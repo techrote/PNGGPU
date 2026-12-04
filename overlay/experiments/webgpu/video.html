@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PNGGPU | Bounded video laboratory</title>
+<style>
+:root{color-scheme:dark}body{font:14px/1.5 system-ui;background:#11151b;color:#e1e6e8;margin:0;padding:20px}main{max-width:1500px;margin:auto}a{color:#a1ccff}h1{margin:0}p{color:#b5beca}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}label{display:grid;gap:4px}input,select,button{font:inherit;padding:7px;background:#232c38;color:inherit;border:1px solid #627187;border-radius:4px}button:disabled{opacity:.5}.outputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.outputs canvas,.outputs video{width:100%;height:auto;max-height:65vh;object-fit:contain;background:#080b0e}.outputs canvas{image-rendering:pixelated}h2{font-size:15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#19222e}#status{min-height:2em}@media(max-width:900px){.outputs{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>PNGGPU | Video laboratory</h1>
+<p><a href="photographic.html">Original photographic workbench</a> · <a href="../ansi-compare/index.html">Historical ANSI comparison</a></p>
+<p>Experimental WebGPU-only live preview. Each session permits at most 30 accepted frames and 30 seconds of playback; one fit in flight, no pending frame queue. Source callbacks can be missed or discarded. This is not a lossless exporter or a sustained hardware stability test. No CUDA execution or backend fallback.</p>
+<div class="controls">
+<label>Local video <input id="source" type="file" accept="video/*"></label>
+<label>Grid <select id="grid"><option>80x25</option><option>80x40</option><option>160x45</option><option>160x80</option><option>320x160</option></select></label>
+<label>Samples per cell <select id="samples"><option>4x8</option><option>8x16</option></select></label>
+<label>Glyph vocabulary <select id="vocab"></select></label>
+<label>Temporal selection <select id="mode"><option value="independent">Independent</option><option value="conservative">Conservative</option><option value="stable">Stability-oriented</option></select></label>
+<label>Projection tile (MiB) <select id="tile"><option>4</option><option>8</option><option>16</option></select></label>
+<label>Installed VRAM (GiB; manual) <input type="number" id="vram" min="1" max="128" step=".5" placeholder="24"></label>
+<button id="start" disabled>Start bounded preview</button><button id="stop" disabled>Stop / pause</button>
+</div>
+<p id="status" role="status">Choose a local video. No source file is uploaded.</p>
+<div class="outputs">
+<section><h2>Source (native timeline)</h2><video id="video" controls muted playsinline preload="metadata"></video></section>
+<section><h2>Independent photographic fit</h2><canvas id="raw" width="1" height="1"></canvas></section>
+<section><h2>Selected temporal output</h2><canvas id="stable" width="1" height="1"></canvas></section>
+</div>
+<div class="controls"><button id="rawAnsi" disabled>Save last independent ANSI</button><button id="stableAnsi" disabled>Save last selected ANSI</button><button id="receipt" disabled>Save preview receipt JSON</button></div>
+<pre id="diagnostics">No session.</pre>
+<script src="../../src/core.js"></script>
+<script type="module" src="video.js"></script>
+</main></body></html>
