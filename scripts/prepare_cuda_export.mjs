@@ -16,7 +16,7 @@ const plan={schema:'pnggpu-offline-export-v1',sourceCommit:execFileSync('git',['
   bounds:{maxFrames:720,maxVariants:24,framesPerChunk:30,frameTimeoutMs:10000,chunkTimeoutMs:30000,memoryReserveBytes:2147483648,depth:1},
   ffmpegVersion:execFileSync('ffmpeg',['-version'],{encoding:'utf8',timeout:10000,windowsHide:true}).split('\n')[0],sourceFiles:{}};
 for(const name of names){const b=await readFile(resolve(input,name));if(b.length>16*1024*1024)throw Error('Source PNG too large');plan.sourceFrames.push({name,bytes:b.length,sha256:sha256(b)});}
-for(const name of ['scripts/prepare_cuda_export.mjs','scripts/cuda_export_plan.mjs','scripts/export_cuda_sequence.mjs','scripts/render_cuda_export.py','scripts/run_cuda_export.py','overlay/experiments/webgpu/photographic.html','overlay/src/gpu/cuda.js','PNG2ANSI/src/core.js','PNG2ANSI/assets/DejaVuSansMono.ttf'])plan.sourceFiles[name]=sha256(await readFile(name));
+for(const name of ['scripts/prepare_cuda_export.mjs','scripts/cuda_export_plan.mjs','scripts/export_cuda_sequence.mjs','scripts/render_cuda_export.py','scripts/video_media_audit.py','scripts/run_cuda_export.py','overlay/experiments/webgpu/photographic.html','overlay/src/gpu/cuda.js','PNG2ANSI/src/core.js','PNG2ANSI/assets/DejaVuSansMono.ttf'])plan.sourceFiles[name]=sha256(await readFile(name));
 const server=createWorkbenchServer({appDirectory:resolve('PNG2ANSI')});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{
   const {chromium}=await import(pathToFileURL(resolve(playwright)).href);browser=await chromium.launch({channel:'chrome',headless:true,timeout:10000});
