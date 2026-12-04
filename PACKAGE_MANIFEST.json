@@ -58,16 +58,16 @@
       "bytes": 388
     },
     ".github/workflows/verify.yml": {
-      "sha256": "9e7a88995c8d952f093121cd7e1b675f2d7c0c6ec210e943a7f79bb004404d5a",
-      "bytes": 5745
+      "sha256": "820cb693afee6b8c1db368b6696ecf5317f6ea4e1fea653320a5107b16bdf7a7",
+      "bytes": 6291
     },
     ".gitignore": {
       "sha256": "b0ee05b6dd0bb4a0eb11169e9f0a79bc11593c337244e5d61575e37c81f7f0b3",
       "bytes": 166
     },
     "README.md": {
-      "sha256": "9c91c3b077687df4808944de4f04a579a44fc45f35aa5546db03e1c30f3c1b65",
-      "bytes": 5344
+      "sha256": "fa28c2ccb1b074395c730265d4f9331604900e17ea96a50ccdd3e0af6b176236",
+      "bytes": 5854
     },
     "README_FIRST.md": {
       "sha256": "498fb67d41d4a9d22cd0a9bd9a69237f27d5bb08329dc2d422397b70b12c973a",
@@ -181,6 +181,14 @@
       "sha256": "07d74d53e386c0ccd715dcd82c46ada43a69d97f2925f6b584aaa89e173b9c60",
       "bytes": 75404
     },
+    "overlay/experiments/webgpu/video.html": {
+      "sha256": "a766587332f300577a3e537e6c96a8bb83a621bf83c8da778625dc9988d1a8f1",
+      "bytes": 3367
+    },
+    "overlay/experiments/webgpu/video.js": {
+      "sha256": "c98373130bd08357988626702dba6beafcade7a51af5e06da0e1a0e03f25d871",
+      "bytes": 16979
+    },
     "overlay/fixtures/cuda/precision-cutoff.json": {
       "sha256": "3d5a45d8583f7c8d8907c94213666bdf3a8055187563ba8d9d8dbb8fd2a040d9",
       "bytes": 13591
@@ -264,6 +272,10 @@
     "overlay/src/gpu/streamed_samples.js": {
       "sha256": "be36abbdac360c4b557feff4bd0e1fc695ba13efb44f82082adc4bb78b847d8e",
       "bytes": 3756
+    },
+    "overlay/src/gpu/video_temporal.js": {
+      "sha256": "cc8ba0102ad5435999093d6d6f68575cdd0b844ca7fc500d8925b1353ae548be",
+      "bytes": 5311
     },
     "overlay/src/gpu/workload.js": {
       "sha256": "d94b23552d91a627396b96ae7c877c34c6ac5224aeaed785564b33dde0706039",
@@ -1485,6 +1497,10 @@
       "sha256": "2b28f960451a4419c1556da1010da6269e6eed387a579f4715344030e0dc07e7",
       "bytes": 10255
     },
+    "qualification/VIDEO_PIPELINE_RENAISSANCE_001.md": {
+      "sha256": "e00fa4407f64122c78da86b5db92a4a3a73413b5e65375f3c70db3e461650cdd",
+      "bytes": 6011
+    },
     "qualification/WDDM_RESILIENCE.md": {
       "sha256": "09217680a776bd6e930d44849d9760ba39177636a752ffbca163fefdd1a959be",
       "bytes": 3777
@@ -2462,8 +2478,8 @@
       "bytes": 1706
     },
     "scripts/export_cuda_sequence.mjs": {
-      "sha256": "6b9c2b425274acf5e1bd041fd8b081008d41aa9def7d040d7c4962a8718b98e1",
-      "bytes": 9005
+      "sha256": "58e72210f3df4d38c7833460d4c46c9222ee1cdb9a554f96e033bc74ddf2c0ff",
+      "bytes": 10922
     },
     "scripts/export_cuda_video.py": {
       "sha256": "2b3e412951c6f7f45c5814235c539eed14c51ddd91e294ac3037243d2f781d87",
@@ -2494,8 +2510,8 @@
       "bytes": 2055
     },
     "scripts/prepare_cuda_export.mjs": {
-      "sha256": "01a9f44937a3f47f06ff6ef1c59b3967c23db4fadba70e9b975a966b1539f8ea",
-      "bytes": 5186
+      "sha256": "8668e3fc4d6146ce5e7121dcd2b28c681bcc9c9feb18ec54ccadc5a3b72da03a",
+      "bytes": 5217
     },
     "scripts/prepare_cuda_image.mjs": {
       "sha256": "ff9efede0f601305383cdb4e29b9a5615afa14d3ed12269df38e8eec31c386b1",
@@ -2526,8 +2542,8 @@
       "bytes": 6581
     },
     "scripts/render_cuda_export.py": {
-      "sha256": "a19b9b3fa77e714f7f0d02c170cbedd93a795f3c1e9f88ae8f1a221af50bae81",
-      "bytes": 5232
+      "sha256": "0957f652aeb7312f5a28b64843e966456dcf2bdf806640ab0160270379994587",
+      "bytes": 7823
     },
     "scripts/render_cuda_video.py": {
       "sha256": "e4ab7dbfcfb7c16f89a7d05c545a8c47fac1ab9bf20029289dd5f9369e2faad9",
@@ -2542,8 +2558,8 @@
       "bytes": 10736
     },
     "scripts/run_cuda_export.py": {
-      "sha256": "b4f25c0a0b7dc0046d22caab2b5616b958e8d128aca67938bbfd1abc01d515f1",
-      "bytes": 9335
+      "sha256": "c114b207840bdcc88267ae0450769b18e7a666da05f69f81313d62fe64b7a7aa",
+      "bytes": 11215
     },
     "scripts/run_cuda_quality.mjs": {
       "sha256": "44eeacd6acf214ba12caf7884886c2bcc899c30fd82fc5a061ef3948a4145911",
@@ -2568,6 +2584,10 @@
     "scripts/summarize_cuda_direct_bench.mjs": {
       "sha256": "37a61cabee5ebebaea76093f2f63f49eca78698240c07a8ceb482dd4dfac2e71",
       "bytes": 7162
+    },
+    "scripts/video_media_audit.py": {
+      "sha256": "74bc337368bf9041bd59a294d4e055193a615ba43f7b8840195b5d5a39dfbce1",
+      "bytes": 4736
     },
     "setup.bat": {
       "sha256": "762a81e8b0ab4d4ee93429df2f7f5018a1a36c2ddd9642575756f698b284f482",
@@ -2636,6 +2656,14 @@
     "tests/fixtures/cuda_worker_source.mjs": {
       "sha256": "0319ac0684b18d02d6e8b21ee1ed5a93cb076e25494578a8a6e1db63d22a0ccb",
       "bytes": 4177
+    },
+    "tests/test_video_media_audit.py": {
+      "sha256": "5104c0add7737dec4c9475418157f54ac43f6f2e4576b06fdda3d3fa85e68fb5",
+      "bytes": 2409
+    },
+    "tests/video_preview.test.mjs": {
+      "sha256": "40b907f64b101f708cd50e8403826d110df82877566828898472cffe1ce58fcc",
+      "bytes": 3103
     }
   },
   "optional_cuda": {
