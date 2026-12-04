@@ -1,6 +1,6 @@
 """CPU-only rendering of verified CUDA tuples; preserves original video audio."""
 from pathlib import Path
-import base64, hashlib, json, subprocess, sys
+import base64, hashlib, json, math, subprocess, sys
 from time import perf_counter
 from video_media_audit import audit_cfr_pair
 import numpy as np
@@ -16,7 +16,7 @@ def digest_file(p):
     return h.hexdigest()
 def summarize(values):
     a=sorted(values)
-    def p(q): return a[max(0,__import__('math').ceil(len(a)*q)-1)] if a else None
+    def p(q): return a[max(0,math.ceil(len(a)*q)-1)] if a else None
     return {'count':len(a),'median':p(.5),'p95':p(.95),'p99':p(.99),'max':a[-1] if a else None,'total':sum(a)}
 
 def lookup_table(atlas,palette):
@@ -70,11 +70,12 @@ def main():
                 verified=perf_counter();rgb=render(b,table,c,rows);rgb_bytes=rgb.tobytes();reconstructed=perf_counter()
                 if index in {0,plan['frameCount']-1}:
                     name=f'preview_{index+1:04d}.png';Image.fromarray(rgb).save(out/name);rendered.append({'file':name,'rgbSha256':digest(rgb_bytes)})
-                previewed=perf_counter();assert p.stdin.write(rgb_bytes)==len(rgb_bytes);written=perf_counter()
+                previewed=perf_counter();written_bytes=p.stdin.write(rgb_bytes);written=perf_counter()
+                assert written_bytes==len(rgb_bytes)
                 frame_timings.append({'index':index,'readAndVerifyMs':(verified-frame_start)*1000,'bitmapReconstructionMs':(reconstructed-verified)*1000,
                     'previewPngMs':(previewed-reconstructed)*1000,'encoderPipeWriteMs':(written-previewed)*1000,'frameWallMs':(written-frame_start)*1000})
             assert inp.read(1)==b'' and stream_hash.hexdigest()==r['tuplesSha256']
-        drain_start=perf_counter();p.stdin.close();assert p.wait(timeout=600)==0
+        drain_start=perf_counter();p.stdin.close();encoder_exit=p.wait(timeout=600);assert encoder_exit==0
         encoder_drain_ms=(perf_counter()-drain_start)*1000
     finally:
         if p.poll() is None:p.kill();p.wait()
